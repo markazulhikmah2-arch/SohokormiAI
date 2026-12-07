@@ -1,0 +1,61 @@
+function rRow(r){const d=doneOn(r.id,today()),s=streak(r);return`<div class="row ${d?'done':''}"><button class="chk" data-act="rt" data-id="${esc(r.id)}" aria-label="${t('mark_done')}"><span>${CHECK}</span></button><div class="rb"><b>${esc(r.title)}</b><small>${rLabel(r)?`<span>${rLabel(r)}</span>`:''}${remTxt(r)?`<span>${remTxt(r)}</span>`:''}${s>1?`<span>${t('streak',N(s))}</span>`:''}</small></div><button class="ed" data-act="er" data-id="${esc(r.id)}" aria-label="${t('edit')}">⋯</button></div>`}
+function tRow(x){const d=x.status==='done',late=!d&&x.due&&x.due<today();return`<div class="row ${d?'done':''}"><button class="chk" data-act="tt" data-id="${esc(x.id)}" aria-label="${t('mark_done')}"><span>${CHECK}</span></button><div class="rb"><b>${esc(x.title)}</b><small>${x.due?`<span class="${late?'late':''}">${late?t('late')+' · ':''}${fmtD(x.due)}</span>`:''}<span class="tag ${esc(x.prio)}"><i></i>${t('pr_'+x.prio)}</span>${x.note?`<span>${esc(x.note)}</span>`:''}</small></div><button class="pill p-${esc(x.status)}" data-act="ts" data-id="${esc(x.id)}">${t('ts_'+x.status)}</button><button class="ed" data-act="et" data-id="${esc(x.id)}" aria-label="${t('edit')}">⋯</button></div>`}
+function aRow(a,hide){const s=aStatus(a),late=aLate(a),ppl=people(a);
+ return`<div class="row ${s==='done'?'done':''}"><button class="rb" data-act="oa" data-id="${esc(a.id)}"><b>${esc(a.task)}</b><small>${isAdmin()&&hide!=='person'?`<span>${ppl.map(u=>esc(nameOf(a,u))).join(', ')||'—'}</span>`:''}${a.org&&hide!=='org'?`<span>${esc(a.org)}</span>`:''}${a.project&&hide!=='project'?`<span>${esc(a.project)}</span>`:''}${a.prio==='h'?`<span class="tag h"><i></i>${t('pr_h')}</span>`:''}${a.due?`<span class="${late?'late':''}">${late?t('late')+' · ':''}${t('deadline_s',fmtD(a.due))}</span>`:''}</small></button><span class="pill p-${s}">${t('as_'+s)}</span></div>`}
+function sampleBanner(){return st.sample?`<div class="banner"><span>${t('sample_note')}</span><button class="btn ac" data-act="clrs">${t('sample_clear')}</button></div>`:''}
+
+/* ---------- views ---------- */
+let view='today',taskF='open',q='',teamTab='assign',teamG='org',teamF='open',repP='tw',clrArm=false,inboxPrev=0;
+function ring(p){const c=2*Math.PI*52;return`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><b>${N(Math.round(p*100))}%<small>${t('done_today')}</small></b></div>`}
+const slim=(h,p)=>`<div class="hero slim"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
+function weekBars(){const T=today(),D=DAYS();return`<div class="week">${[...Array(7)].map((_,i)=>{const d=addDays(T,i-6),w=pd(d).getDay(),sch=st.routines.filter(r=>(r.days||[]).includes(w)),dn=sch.filter(r=>doneOn(r.id,d)).length,pc=sch.length?dn/sch.length:0;return`<div class="wk ${i===6?'today':''}"><span>${N(dn)}</span><div class="col"><i style="height:${Math.round(pc*100)}%"></i></div>${D[w]}</div>`}).join('')}</div>`}
+
+function vToday(){const T=today(),rs=todaysRoutines(),rd=rs.filter(r=>doneOn(r.id,T)).length;
+ const open=st.tasks.filter(x=>x.status!=='done'),focus=open.filter(x=>x.status==='doing'||(x.due&&x.due<=T)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ const doneT=st.tasks.filter(x=>x.status==='done'&&x.doneAt===T),tot=rs.length+focus.length+doneT.length,p=tot?(rd+doneT.length)/tot:0;
+ const team1=inTeam()?(isAdmin()?assigns.filter(a=>aLate(a)||(a.published&&overall(a)!=='done'&&a.due&&a.due<=addDays(T,2))):assigns.filter(a=>myStatus(a)!=='done'&&myStatus(a)!=='missed')).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')):[];
+ const lateN=inTeam()?assigns.filter(aLate).length:0;
+ $('#hero').innerHTML=`<div class="hero">${ring(p)}<div><div class="d">${new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</div><h2>${p>=1&&tot?t('hero_done'):rd<rs.length?t('hero_start'):t('hero_go')}</h2><p>${t('hero_line',N(rd),N(rs.length),N(open.length))}</p></div></div>`;
+ const nt=!isAdmin()&&inTeam()&&notices[0];
+ return`${sampleBanner()}${tplCard()}<div class="stats"><div class="stat"><b>${N(rd)}/${N(rs.length)}</b><span>${t('st_routine')}</span></div><div class="stat"><b>${N(open.length)}</b><span>${t('st_pending')}</span></div><div class="stat ${lateN?'warn':''}"><b>${N(lateN)}</b><span>${t('st_team_late')}</span></div><div class="stat"><b>${N(unreadCount())}</b><span>${t('st_unread')}</span></div></div>
+ ${nt?`<h2>${t('latest_notice')} <small>${esc(nt.name||'')} · ${fmtAgo(nt.at)}</small></h2><div class="instr">${esc(nt.text)}</div>`:''}
+ <h2>${t('today_routine')} <small>${t('today_routine_s')}</small></h2>${rs.length?`<div class="list">${rs.map(rRow).join('')}</div>`:empty(t('no_routine_today'))}
+ <h2>${t('today_focus')} <small>${t('today_focus_s')}</small></h2>${focus.length?`<div class="list">${focus.map(tRow).join('')}</div>`:empty(t('no_focus'))}
+ ${doneT.length?`<h2>${t('done_list')}</h2><div class="list">${doneT.map(tRow).join('')}</div>`:''}
+ ${inTeam()?`<h2>${isAdmin()?t('team_watch'):t('my_assign')} <small>${isAdmin()?t('team_watch_s'):''}</small></h2>${team1.length?`<div class="list">${team1.map(a=>aRow(a)).join('')}</div>`:empty(t('team_all_ok'))}`:''}
+ <h2>${t('week7')} <small><a href="#report">${t('see_report')}</a></small></h2>${weekBars()}`}
+
+function vRoutine(){{const pt=prayerTimes(today());$('#hero').innerHTML=slim(t('nav_routine'),t('routine_s')+'<br><small style="opacity:.9">'+PRAYERS.map(p=>t('p_'+p)+' '+fmtT(pt[p])).join(' · ')+'</small>')}
+ const w=new Date().getDay(),D=DAYS(),all=[...st.routines].sort((a,b)=>(rStart(a)||'99').localeCompare(rStart(b)||'99'));
+ const on=all.filter(r=>(r.days||[]).includes(w)),off=all.filter(r=>!(r.days||[]).includes(w));
+ const dl=r=>(r.days||[]).length===7?t('every_day'):(r.days||[]).map(i=>D[i]).join(', ');
+ const offRow=r=>`<div class="row"><div class="rb"><b>${esc(r.title)}</b><small>${rLabel(r)?`<span>${rLabel(r)}</span>`:''}<span>${dl(r)}</span>${remTxt(r)?`<span>${remTxt(r)}</span>`:''}</small></div><button class="ed" data-act="er" data-id="${esc(r.id)}" aria-label="${t('edit')}">⋯</button></div>`;
+ return`${sampleBanner()}${tplCard()}<h2>${t('today')} (${D[w]})</h2>${on.length?`<div class="list">${on.map(rRow).join('')}</div>`:empty(t('no_routine_today'))}
+ ${off.length?`<h2>${t('other_days')}</h2><div class="list">${off.map(offRow).join('')}</div>`:''}<p class="note">${t('routine_help')}</p>`}
+
+function vTasks(){$('#hero').innerHTML=slim(t('tasks_title'),t('tasks_s'));
+ const T=today(),f={open:x=>x.status!=='done',todo:x=>x.status==='todo',doing:x=>x.status==='doing',late:x=>x.status!=='done'&&x.due&&x.due<T,done:x=>x.status==='done',all:()=>true};
+ const lb={open:t('f_open'),todo:t('ts_todo'),doing:t('ts_doing'),late:t('late'),done:t('ts_done'),all:t('f_all')},ql=q.trim().toLowerCase(),po={h:0,m:1,l:2};
+ const list=st.tasks.filter(f[taskF]).filter(x=>!ql||(x.title+' '+(x.note||'')).toLowerCase().includes(ql)).sort((a,b)=>taskF==='done'?(b.doneAt||'').localeCompare(a.doneAt||''):(po[a.prio]-po[b.prio])||(a.due||'9').localeCompare(b.due||'9'));
+ return`${sampleBanner()}<input class="search" id="q" type="search" placeholder="${t('search')}" value="${esc(q)}" aria-label="${t('search')}">
+ <div class="seg">${Object.keys(lb).map(k=>`<button class="${k===taskF?'on':''}" data-act="tf" data-id="${k}">${lb[k]} ${N(st.tasks.filter(f[k]).length)}</button>`).join('')}</div>
+ ${list.length?`<div class="list">${list.map(tRow).join('')}</div>`:empty(st.tasks.length?t('list_empty'):t('no_tasks'))}<p class="note">${t('tasks_help')}</p>`}
+
+function vTeam(){
+ if(!fs){$('#hero').innerHTML=slim(t('nav_team'));return empty(t('cloud_missing'))}
+ if(!me){$('#hero').innerHTML=slim(t('nav_team'),t('team_intro'));return`<div class="card"><h3>${t('join_title')}</h3><p>${t('join_text')}</p><div class="actions"><button class="btn ac" data-act="signup">${t('signup')}</button><button class="btn gh" data-act="signin">${t('signin')}</button></div></div>`}
+ if(!prof){$('#hero').innerHTML=slim(t('nav_team'));return empty(t('loading'))}
+ if(!prof.teamId||(team===null&&members.length===0&&myRole===null&&unsubTeam.length&&false)){$('#hero').innerHTML=slim(t('nav_team'),t('team_intro'));
+  return`<div class="card"><h3>${t('create_team')}</h3><p>${t('create_team_text')}</p><button class="btn ac" data-act="mkteam">${t('create_team')}</button></div><div class="card"><h3>${t('join_team')}</h3><p>${t('join_team_text')}</p><button class="btn" data-act="jnteam">${t('join_team')}</button></div>`}
+ if(!myRole){$('#hero').innerHTML=slim(team?esc(team.name):t('nav_team'));return`${empty(t('team_wait'))}<div class="actions" style="margin-top:12px"><button class="btn gh" data-act="leave">${t('leave_team')}</button></div>`}
+ const admin=isAdmin();$('#hero').innerHTML=slim(esc(team?team.name:''),admin?t('team_admin_s',N(members.length)):t('team_member_s'));
+ const tabs=admin?[['assign',t('tab_assign')],['notice',t('tab_notice')],['members',t('tab_members')]]:[['assign',t('tab_my')],['notice',t('tab_notice')]];
+ let body='';
+ if(teamTab==='notice'){body=(admin?`<div class="actions" style="margin:6px 0 4px"><button class="btn ac" data-act="notice">${t('new_notice')}</button></div>`:'')+(notices.length?`<div class="list">${notices.map(n=>`<div class="row"><div class="rb"><b style="font-weight:500;white-space:pre-wrap">${esc(n.text)}</b><small><span>${esc(n.name||'')}</span><span>${fmtAgo(n.at)}</span></small></div>${admin?`<button class="ed" data-act="dn" data-id="${esc(n.id)}" aria-label="${t('delete')}">×</button>`:''}</div>`).join('')}</div>`:empty(t('no_notice')))}
+ else if(teamTab==='members'&&admin){body=`<div class="card"><h3>${t('orgs')}</h3><p>${t('orgs_text')}</p><div class="list">${orgs().map((o,i)=>`<div class="row"><div class="rb"><b>${esc(o)}</b><small><span>${t('m_stats',N(assigns.filter(a=>a.org===o).length),N(assigns.filter(a=>a.org===o&&overall(a)==='done').length))}</span></small></div><button class="ed" data-act="rmorg" data-id="${i}" aria-label="${t('remove')}">×</button></div>`).join('')}</div><div class="actions" style="margin-top:10px"><button class="btn gh" data-act="addorg">${t('add_org')}</button></div></div><div class="card"><h3>${t('team_code')}</h3><p>${t('team_code_text')}</p><div class="code">${esc(team.id)}</div><div class="actions" style="margin-top:8px"><button class="btn gh" data-act="cpcode">${t('copy')}</button></div></div><div class="list" style="margin-top:14px">${members.map(m=>{const mine=assigns.filter(a=>(a.assignees||[]).includes(m.uid)),dn=mine.filter(a=>(a.statuses||{})[m.uid]==='done').length,lt=mine.filter(a=>a.due&&a.due<today()&&(a.statuses||{})[m.uid]!=='done').length;
+   return`<div class="row"><div class="rb"><b>${esc(m.name||'—')}${m.role==='admin'?` · <small style="display:inline">${t('admin')}</small>`:''}</b><small><span>${t('m_stats',N(mine.length),N(dn))}</span>${lt?`<span class="late">${t('late')} ${N(lt)}</span>`:''}</small></div>${m.uid!==me.uid?`<button class="btn gh del" data-act="rmm" data-id="${esc(m.uid)}">${t('remove')}</button>`:''}</div>`}).join('')}</div>`}
+ else{const T=today(),fl={open:a=>{const s=aStatus(a);return s!=='done'&&s!=='missed'&&s!=='plan'},plan:a=>!a.published,late:aLate,done:a=>aStatus(a)==='done',all:()=>true};
+  const lb=admin?{open:t('f_running'),plan:t('as_plan'),late:t('late'),done:t('as_done'),all:t('f_all')}:{open:t('f_running'),late:t('late'),done:t('as_done'),all:t('f_all')};
+  const list=assigns.filter(fl[teamF]||fl.open).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  let inner='';
+  if(!admin||teamG==='list')inner=list.length?`<div class="list">${list.map(a=>aRow(a)).join('')}</div>`:'';
