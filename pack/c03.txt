@@ -1,0 +1,103 @@
+.fd input,.fd select,.fd textarea{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:16px;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.opts label{position:relative}.opts input{position:absolute;opacity:0}
+.opts span{display:grid;place-items:center;min-width:52px;min-height:42px;padding:0 10px;border-radius:12px;border:1px solid var(--line);font-weight:500}
+.opts input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}.opts input:focus-visible+span{outline:3px solid var(--acc)}
+.sact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.sact .btn.ac{flex:1}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 8px 10px 16px;display:flex;gap:10px;align-items:center;z-index:30;max-width:92vw}
+.toast[hidden]{display:none}.toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:40px;padding:0 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#fff"/><circle cx="12" cy="13" r="5" fill="#ff4a1c"/><circle cx="19" cy="17" r="5" fill="none" stroke="#141110" stroke-width="2.4"/></svg>
+    <h1 id="ttl">সহকর্মী এআই</h1>
+    <div class="sync" id="sync"><i></i><span></span></div>
+    <a class="bell" href="#inbox" id="bell" aria-label="নোটিফিকেশন"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="badge" hidden></b></a>
+  </div>
+  <div id="hero"></div>
+</header>
+<main class="wrap" id="view"></main>
+<nav class="tabs"><div id="nav"></div></nav>
+<button class="fab" id="fab" data-act="add" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="sheet" id="sh" hidden><button class="sbg" data-act="close" aria-label="close"></button><form class="sbox" id="sf" novalidate></form></div>
+<div class="toast" id="toast" hidden><span></span><button type="button"></button></div>
+
+<script src="config.js"></script>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+@@@FILE app/src/main/assets/i18n.js
+window.I18N={
+bn:{
+p_fajr:'ফজর',p_dhuhr:'যোহর',p_asr:'আসর',p_maghrib:'মাগরিব',p_isha:'এশা',after_p:'{0} ({1})',pa_fajr:'ফজরের পর',pa_dhuhr:'যোহরের পর',pa_asr:'আসরের পর',pa_maghrib:'মাগরিবের পর',pa_isha:'এশার পর',till_p:'{0} ({1}) পর্যন্ত',range:'{0} থেকে {1}',till_word:'{0} পর্যন্ত',at_clock:'নির্দিষ্ট সময়ে',no_end:'শেষ সময় নেই',
+f_start:'কখন শুরু',f_end:'কখন শেষ',f_clock:'ঘড়ির সময় (নির্দিষ্ট হলে)',routine_form_help:'নামাজের সময় ধরে রুটিন দিলে প্রতিদিনের নামাজের সময় অনুযায়ী নিজে থেকে বদলাবে।',
+tpl_title:'দ্রুত শুরু করুন',tpl_text:'এক চাপে রুটিন যোগ করুন, পরে চাইলে বদলাতে পারবেন।',tpl_dars:'মাদরাসায় দারস',tpl_quran:'কুরআন তিলাওয়াত',tpl_plan:'আগামী দিনের পরিকল্পনা',tpl_hide:'দরকার নেই',add:'যোগ করুন',added:'যোগ হয়েছে',
+s_city:'নামাজের সময়ের এলাকা',c_dhaka:'ঢাকা',c_chattogram:'চট্টগ্রাম',c_sylhet:'সিলেট',c_rajshahi:'রাজশাহী',c_khulna:'খুলনা',c_barishal:'বরিশাল',c_rangpur:'রংপুর',c_mymensingh:'ময়মনসিংহ',c_cumilla:'কুমিল্লা',c_gazipur:'গাজীপুর',c_narayanganj:'নারায়ণগঞ্জ',c_cox:'কক্সবাজার',
+f_org:'প্রতিষ্ঠান',no_org:'প্রতিষ্ঠান ছাড়া',g_org:'প্রতিষ্ঠান অনুযায়ী',orgs:'প্রতিষ্ঠানসমূহ',orgs_text:'দায়িত্ব দেওয়ার সময় এখান থেকে প্রতিষ্ঠান বেছে নেবেন।',add_org:'প্রতিষ্ঠান যোগ করুন',r_org:'প্রতিষ্ঠান অনুযায়ী',
+app:'সহকর্মী এআই',nav_today:'আজ',nav_routine:'রুটিন',nav_tasks:'কাজ',nav_team:'দল',nav_more:'আরও',
+days:'রবি,সোম,মঙ্গল,বুধ,বৃহঃ,শুক্র,শনি',today:'আজ',tomorrow:'আগামীকাল',yesterday:'গতকাল',
+just_now:'এইমাত্র',min_ago:'{0} মিনিট আগে',hr_ago:'{0} ঘণ্টা আগে',
+ts_todo:'করবো',ts_doing:'চলছে',ts_done:'করেছি',
+as_plan:'দিবো',as_given:'দেওয়া হয়েছে',as_doing:'কাজ চলছে',as_done:'সম্পন্ন',as_missed:'করেনি',
+pr_h:'জরুরি',pr_m:'মাঝারি',pr_l:'সাধারণ',
+sync_local:'এই ফোনে সেভ',sync_off:'অফলাইন',sync_ok:'সিঙ্ক হয়েছে',sync_saving:'সেভ হচ্ছে…',
+mark_done:'করেছি চিহ্ন',edit:'বদলান',delete:'মুছুন',cancel:'বাতিল',save:'সেভ করুন',close:'বন্ধ',send:'পাঠান',copy:'কপি করুন',undo:'ফিরিয়ে আনুন',
+late:'দেরি',streak:'টানা {0} দিন',deadline_s:'শেষ দিন {0}',done_today:'আজ সম্পন্ন',
+sample_note:'এগুলো নমুনা ডেটা, অ্যাপটা কেমন দেখায় বোঝার জন্য।',sample_clear:'মুছে নিজের মতো শুরু করুন',sample_cleared:'নমুনা মুছে ফেলা হয়েছে। এবার নিজের কাজ যোগ করুন।',
+hero_done:'আজকের সব কাজ শেষ!',hero_start:'আজকের দিনটা গুছিয়ে নিন',hero_go:'ভালো চলছে, চালিয়ে যান',hero_line:'রুটিন {0}/{1} · কাজ বাকি {2}',
+st_routine:'আজকের রুটিন',st_pending:'বাকি কাজ',st_team_late:'দলের দেরি',st_unread:'নতুন আপডেট',
+latest_notice:'সর্বশেষ নির্দেশনা',today_routine:'আজকের রুটিন',today_routine_s:'প্রতিদিনের মূল কাজ',no_routine_today:'আজ কোনো রুটিন নেই। + চেপে যোগ করুন।',
+today_focus:'আজ যা করবো',today_focus_s:'জমার দিন আজ বা পেরিয়ে গেছে',no_focus:'আজকের জন্য জরুরি কোনো কাজ নেই।',done_list:'আজ যা করেছি',
+team_watch:'দলের খোঁজ নিন',team_watch_s:'দেরি বা ২ দিনের মধ্যে শেষ দিন',my_assign:'আমার দায়িত্ব',team_all_ok:'সব ঠিকঠাক চলছে।',
+week7:'গত ৭ দিনের রুটিন',see_report:'রিপোর্ট দেখুন',
+routine_s:'প্রতিদিন বা নির্দিষ্ট দিনে যে মূল কাজগুলো করার কথা',other_days:'অন্য দিনের রুটিন',every_day:'প্রতিদিন',
+routine_help:'+ চেপে নতুন রুটিন যোগ করুন। প্রতিটি রুটিনে আলাদা রিমাইন্ডার দেওয়া যায়। রাত ১২টার পর টিক নতুন করে শুরু হয়, আগের হিসাব জমা থাকে।',
+tasks_title:'আংশিক কাজ',tasks_s:'নিজে যোগ করা কাজ: কী করবো, কী চলছে, কী করেছি',f_open:'বাকি সব',f_all:'সব',search:'কাজ খুঁজুন…',list_empty:'এই তালিকায় কিছু নেই।',no_tasks:'এখনো কোনো কাজ নেই। + চেপে প্রথম কাজটা যোগ করুন।',
+tasks_help:'অবস্থার বোতামে চাপ দিলে "করবো → চলছে → করেছি" বদলায়।',
+cloud_missing:'দলের সাথে সিঙ্ক এখনো চালু হয়নি।',team_intro:'দলকে দায়িত্ব দিন, নির্দেশনা পাঠান, কে কতটা করল দেখুন',
+join_title:'দলের সাথে যুক্ত হোন',join_text:'দল তৈরি বা দলে যোগ দিতে একটা অ্যাকাউন্ট লাগবে। আপনার রুটিন আর নিজের কাজ শুধু আপনিই দেখবেন।',
+signup:'নতুন অ্যাকাউন্ট',signin:'লগইন',signup_text:'ইমেইল আর অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন। পাসওয়ার্ড মনে রাখবেন।',loading:'লোড হচ্ছে…',
+create_team:'নতুন দল তৈরি করুন',create_team_text:'আপনি দলের প্রধান (অ্যাডমিন) হবেন। একটা টিম কোড পাবেন, সেটা দলের সদস্যদের দেবেন।',
+join_team:'দলে যোগ দিন',join_team_text:'দলের প্রধানের কাছ থেকে পাওয়া ৬ অক্ষরের টিম কোড লিখুন।',
+team_wait:'আপনি এই দলে নেই অথবা আপনাকে সরিয়ে দেওয়া হয়েছে।',leave_team:'দল ছেড়ে দিন',left_team:'দল ছেড়ে দিয়েছেন',
+team_admin_s:'আপনি দলের প্রধান · সদস্য {0} জন',team_member_s:'আপনার দায়িত্ব আর দলের নির্দেশনা',
+tab_assign:'দায়িত্ব',tab_notice:'নির্দেশনা',tab_members:'সদস্য',tab_my:'আমার দায়িত্ব',
+new_notice:'নতুন নির্দেশনা',no_notice:'এখনো কোনো নির্দেশনা নেই।',notice_text:'পুরো দলের সবাই এটা দেখতে পাবে।',f_notice:'নির্দেশনা',
+team_code:'টিম কোড',team_code_text:'সদস্যরা অ্যাপে "দলে যোগ দিন" চেপে এই কোড লিখবে।',admin:'প্রধান',m_stats:'দায়িত্ব {0} · সম্পন্ন {1}',remove:'সরান',removed:'সদস্যকে সরানো হয়েছে',
+f_running:'চলমান',no_project:'প্রজেক্ট ছাড়া',g_stats:'মোট {0} · সম্পন্ন {1} · বাকি {2}',g_person:'ব্যক্তি অনুযায়ী',g_project:'প্রজেক্ট অনুযায়ী',g_date:'তারিখ অনুযায়ী',
+no_assign_admin:'এখনো কাউকে দায়িত্ব দেওয়া হয়নি। + চেপে দিন।',no_assign_member:'এখনো আপনাকে কোনো দায়িত্ব দেওয়া হয়নি।',
+assign_help_admin:'কোনো দায়িত্বে চাপ দিলে বিস্তারিত, প্রত্যেকের অবস্থা আর মন্তব্য দেখবেন।',assign_help_member:'দায়িত্বে চাপ দিয়ে অবস্থা বদলান বা মন্তব্য পাঠান।',
+inbox:'নোটিফিকেশন',inbox_s:'দলের আপডেট, উত্তর আর নির্দেশনা',inbox_empty:'এখনো কোনো আপডেট নেই।',inbox_noteam:'দলে যুক্ত হলে এখানে আপডেট দেখাবে।',
+ev_comment:'{0} মন্তব্য করেছে',ev_status:'{0}: {1}',ev_new:'{0} নতুন দায়িত্ব দিয়েছেন',ev_edit:'{0} দায়িত্ব বদলেছেন',ev_notice:'{0}-এর নির্দেশনা',
+report:'রিপোর্ট',report_s:'সাপ্তাহিক ও মাসিক হিসাব',p_tw:'এই সপ্তাহ',p_lw:'গত সপ্তাহ',p_tm:'এই মাস',p_lm:'গত মাস',
+r_routine:'রুটিন পালন',r_routine_n:'রুটিন সম্পন্ন',r_tasks_done:'কাজ শেষ',r_tasks_late:'দেরি হওয়া কাজ',r_by_routine:'কোন রুটিন কতটা',r_tasks_due:'এই সময়ে শেষ দিন ছিল এমন কাজ: {0}টি',
+r_team:'দলের হিসাব',r_team_s:'এই সময়ে শেষ দিন ছিল এমন দায়িত্ব',r_team_none:'এই সময়ে কোনো দায়িত্বের শেষ দিন নেই।',r_total:'মোট {0}',r_ontime:'সময়মতো {0}',r_latedone:'দেরিতে {0}',r_notdone:'হয়নি {0}',r_given:'দায়িত্ব',
+more_s:'অ্যাকাউন্ট, সেটিংস, রিমাইন্ডার, ব্যাকআপ',account:'অ্যাকাউন্ট',acct_none:'লগইন ছাড়াও অ্যাপ চলে। দলের সাথে কাজ করতে বা অন্য ফোনে ডেটা পেতে অ্যাকাউন্ট খুলুন।',
+f_name:'নাম',f_email:'ইমেইল',f_pass:'পাসওয়ার্ড',change_name:'নাম বদলান',logout:'লগআউট',logged_out:'লগআউট হয়েছে',
+settings:'সেটিংস',s_lang:'ভাষা',s_theme:'থিম',th_system:'ফোনের মতো',th_light:'লাইট',th_dark:'ডার্ক',
+s_reminders:'রিমাইন্ডার',s_rem_help:'প্রতিটি রুটিনের রিমাইন্ডার রুটিন বদলানোর ঘরে আলাদা করে ঠিক করুন।',
+s_summary:'সকালের সারাংশ',s_summaryTime:'সারাংশের সময়',s_taskRemind:'কাজ ও দায়িত্বের শেষ দিনে মনে করানো',s_taskTime:'শেষ দিনের রিমাইন্ডারের সময়',s_teamNotif:'দলের আপডেটের নোটিফিকেশন',
+s_rem_noapp:'ফোনের নোটিফিকেশন শুধু অ্যান্ড্রয়েড অ্যাপে কাজ করে।',
+backup:'ব্যাকআপ',backup_cloud:'লগইন থাকায় আপনার ডেটা অনলাইনেও সেভ হচ্ছে। তবু মাঝে মাঝে ফাইল ব্যাকআপ রাখা ভালো।',backup_local:'ডেটা শুধু এই ফোনে আছে। ফোন বদলানো বা অ্যাপ মোছার আগে ব্যাকআপ রাখুন।',
+backup_file:'ফোনে ফাইল সেভ করুন',restore_file:'ফাইল থেকে ফিরিয়ে আনুন',backup_copy:'লেখা হিসেবে কপি',restore_paste:'বা ব্যাকআপের লেখা এখানে পেস্ট করুন',restore:'ফিরিয়ে আনুন',
+restored:'ডেটা ফিরে এসেছে',bad_backup:'এটা সঠিক ব্যাকআপ নয়',backup_saved:'ব্যাকআপ ফাইল সেভ হয়েছে',copied:'কপি হয়েছে',copy_fail:'কপি করা গেল না',
+wipe:'সব মুছে ফেলুন',wipe_text:'আপনার রুটিন আর আংশিক কাজের সব তথ্য মুছে যাবে। দলের দায়িত্ব মুছবে না।',sure:'নিশ্চিত? আবার চাপুন',wiped:'সব মুছে ফেলা হয়েছে',deleted:'মুছে ফেলা হয়েছে',tap_again_del:'মুছতে আবার চাপুন',
+new_routine:'নতুন রুটিন',edit_routine:'রুটিন বদলান',new_task:'নতুন কাজ',edit_task:'কাজ বদলান',new_assign:'নতুন দায়িত্ব',edit_assign:'দায়িত্ব বদলান',
+f_work:'কী কাজ',f_time:'সময়',f_remind:'রিমাইন্ডার',f_days:'কোন কোন দিন',f_due:'কবে করবো',f_prio:'গুরুত্ব',f_status:'অবস্থা',f_note:'নোট',
+f_who:'কাকে কাকে',who_help:'একসাথে কয়েকজনকে বেছে নেওয়া যায়।',f_project:'প্রজেক্ট',f_deadline:'ডেডলাইন',f_send:'কখন দেবেন',send_now:'এখনই দিন',send_later:'দিবো (পরে দেবো)',f_instr:'নির্দেশনা',f_given:'দেওয়া হয়েছে',
+f_team_name:'দলের নাম',f_code:'টিম কোড',
+ph_routine:'যেমন: সকালের মিটিং',ph_task:'যেমন: ব্যাংকে চেক জমা',ph_assign:'যেমন: লোগো ডিজাইন',ph_instr:'কীভাবে করবে, কী মনে রাখবে…',ph_team:'যেমন: আমার অফিস',
+rem_off:'বন্ধ',rem_on_time:'ঠিক সময়ে',rem_min_before:'{0} মিনিট আগে',rem_due_day:'শেষ দিনে মনে করাবে',need_time:'রিমাইন্ডারের জন্য সময় দিন।',
+rem_before:'{0} মিনিট পর, {1}',rem_now:'এখন সময় · {0}',rem_sum_title:'আজকের পরিকল্পনা',rem_sum_body:'আজ রুটিন {0}টি, বাকি কাজ {1}টি। সহকর্মী এআই খুলে দেখে নিন।',rem_task:'আজ শেষ দিন',rem_assign:'দায়িত্বের ডেডলাইন আজ',
+sent:'পাঠানো হয়েছে',saved_plan:'"দিবো" হিসেবে রাখা হলো, দল এখনো দেখবে না',add_members_first:'আগে টিম কোড দিয়ে সদস্যদের যোগ করান',
+who_status:'কে কোন অবস্থায়',me:'আমি',done_on:'সম্পন্ন {0}',comments:'মন্তব্য',no_comments:'এখনো কোনো মন্তব্য নেই।',write_comment:'উত্তর বা মন্তব্য লিখুন…',
+required:'"{0}" ঘরটা পূরণ করুন',
+e_email_used:'এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন।',e_email:'ইমেইলটা সঠিক নয়।',e_weak:'পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।',e_login:'ইমেইল বা পাসওয়ার্ড ভুল।',e_net:'ইন্টারনেট সংযোগ নেই।',e_many:'অনেকবার চেষ্টা হয়েছে, একটু পরে আবার চেষ্টা করুন।',e_perm:'এই কাজের অনুমতি নেই।',e_code:'এই টিম কোডে কোনো দল পাওয়া যায়নি।',e_generic:'কিছু একটা সমস্যা হয়েছে'
+},
+en:{
