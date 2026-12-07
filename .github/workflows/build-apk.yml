@@ -1,0 +1,52 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          data = ''.join(open(p, encoding='utf-8').read() for p in sorted(glob.glob('pack/*.txt')))
+          for chunk in data.split('@@@FILE ')[1:]:
+              path, _, body = chunk.partition('\n')
+              os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+              open(path, 'w', encoding='utf-8').write(body)
+              print('wrote', path, len(body))
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Get Firebase library
+        run: |
+          mkdir -p app/src/main/assets/lib
+          for f in app auth firestore; do
+            curl -fsSL "https://www.gstatic.com/firebasejs/10.14.1/firebase-$f-compat.js" -o "app/src/main/assets/lib/firebase-$f-compat.js"
+          done
+          ls -la app/src/main/assets/lib
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - name: Rename
+        run: cp app/build/outputs/apk/debug/app-debug.apk SohokormiAI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SohokormiAI-apk
+          path: SohokormiAI.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: Sohokormi AI 2.0.${{ github.run_number }}
+          body: Android app. Download SohokormiAI.apk below and install it on your phone.
+          files: SohokormiAI.apk
+          make_latest: true
