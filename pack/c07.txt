@@ -1,0 +1,75 @@
+  else{const key=teamG,groups={};list.forEach(a=>{const ks=key==='person'?people(a):key==='org'?[a.org||t('no_org')]:[a.project||t('no_project')];ks.forEach(k=>{(groups[k]=groups[k]||[]).push(a)})});
+   inner=Object.keys(groups).sort().map(k=>{const label=key==='person'?(members.find(m=>m.uid===k)||{}).name||nameOf(groups[k][0],k):k;const allK=assigns.filter(a=>key==='person'?people(a).includes(k):key==='org'?(a.org||t('no_org'))===k:(a.project||t('no_project'))===k);
+    const ds=a=>key==='person'?((a.statuses||{})[k]==='done'):overall(a)==='done';const dn=allK.filter(ds).length,lt=allK.filter(a=>a.published&&a.due&&a.due<T&&!ds(a)).length,tot=allK.length;
+    return`<div class="grp"><div class="gh"><h3>${esc(label)}</h3><small>${t('g_stats',N(tot),N(dn),N(tot-dn))}${lt?` · <span class="late">${t('late')} ${N(lt)}</span>`:''}</small></div><div class="bars"><i style="width:${tot?dn/tot*100:0}%"></i><i style="width:${tot?lt/tot*100:0}%"></i></div><div class="list">${groups[k].map(a=>aRow(a,key)).join('')}</div></div>`}).join('')}
+  body=`${admin?`<div class="seg">${[['person',t('g_person')],['org',t('g_org')],['project',t('g_project')],['list',t('g_date')]].map(([k,l])=>`<button class="${k===teamG?'on':''}" data-act="tg" data-id="${k}">${l}</button>`).join('')}</div>`:''}
+  <div class="seg" ${admin?'style="margin-top:0"':''}>${Object.keys(lb).map(k=>`<button class="${k===teamF?'on':''}" data-act="tfl" data-id="${k}">${lb[k]} ${N(assigns.filter(fl[k]).length)}</button>`).join('')}</div>
+  ${inner||empty(assigns.length?t('list_empty'):admin?t('no_assign_admin'):t('no_assign_member'))}<p class="note">${admin?t('assign_help_admin'):t('assign_help_member')}</p>`}
+ return`<div class="seg">${tabs.map(([k,l])=>`<button class="${k===teamTab?'on':''}" data-act="ttab" data-id="${k}">${l}</button>`).join('')}</div>${body}`}
+
+function vInbox(){$('#hero').innerHTML=slim(t('inbox'),t('inbox_s'));const ev=events();
+ return ev.length?`<div class="list">${ev.map(e=>`<div class="row ${e.at>inboxPrev?'unread':''}">${e.kind==='a'?`<button class="rb" data-act="oa" data-id="${esc(e.id)}">`:'<div class="rb">'}<b>${esc(e.title)}</b><small><span>${esc(e.body)}</span><span>${fmtAgo(e.at)}</span></small>${e.kind==='a'?'</button>':'</div>'}</div>`).join('')}</div>`:empty(inTeam()?t('inbox_empty'):t('inbox_noteam'))}
+
+function period(){const T=today(),d=pd(T);let s,e;
+ if(repP==='tw'||repP==='lw'){const w=d.getDay();s=addDays(T,-w);if(repP==='lw')s=addDays(s,-7);e=addDays(s,6)}
+ else{const y=d.getFullYear(),m=d.getMonth()-(repP==='lm'?1:0);s=dk(new Date(y,m,1));e=dk(new Date(y,m+1,0))}
+ return[s,e<T?e:T,e]}
+function vReport(){$('#hero').innerHTML=slim(t('report'),t('report_s'));
+ const[s,e,e2]=period(),days=[];for(let d=s;d<=e;d=addDays(d,1))days.push(d);
+ let sch=0,dn=0;const per={};days.forEach(d=>{const w=pd(d).getDay();st.routines.forEach(r=>{if((r.days||[]).includes(w)){sch++;const ok=doneOn(r.id,d);if(ok)dn++;per[r.id]=per[r.id]||[0,0];per[r.id][0]++;if(ok)per[r.id][1]++}})});
+ const tDone=st.tasks.filter(x=>x.status==='done'&&x.doneAt>=s&&x.doneAt<=e2).length,tLate=st.tasks.filter(x=>x.status!=='done'&&x.due&&x.due<today()).length,tNew=st.tasks.filter(x=>x.due>=s&&x.due<=e2).length;
+ const pct=sch?Math.round(dn/sch*100):0,D=DAYS();
+ const daysHtml=days.length<=7?`<div class="week">${days.map(d=>{const w=pd(d).getDay(),c=st.routines.filter(r=>(r.days||[]).includes(w)),k=c.filter(r=>doneOn(r.id,d)).length;return`<div class="wk"><span>${N(k)}</span><div class="col"><i style="height:${c.length?k/c.length*100:0}%"></i></div>${D[w]}</div>`}).join('')}</div>`:'';
+ const rBars=st.routines.map(r=>{const v=per[r.id]||[0,0],p=v[0]?Math.round(v[1]/v[0]*100):0;return`<div class="hbar"><span>${esc(r.title)}</span><div><i style="width:${p}%"></i></div><b>${N(p)}%</b></div>`}).join('');
+ let teamHtml='';
+ if(inTeam()&&isAdmin()){const inP=assigns.filter(a=>a.published&&a.due&&a.due>=s&&a.due<=e2);
+  const rows=members.map(m=>{const mine=inP.filter(a=>(a.assignees||[]).includes(m.uid));const ont=mine.filter(a=>(a.statuses||{})[m.uid]==='done'&&(!(a.doneAt||{})[m.uid]||(a.doneAt||{})[m.uid]<=a.due)).length;const lateDone=mine.filter(a=>(a.statuses||{})[m.uid]==='done').length-ont;const notD=mine.filter(a=>(a.statuses||{})[m.uid]!=='done'&&a.due<today()).length;
+   return mine.length?`<div class="row"><div class="rb"><b>${esc(m.name)}</b><small><span>${t('r_total',N(mine.length))}</span><span style="color:var(--ok)">${t('r_ontime',N(ont))}</span>${lateDone?`<span>${t('r_latedone',N(lateDone))}</span>`:''}${notD?`<span class="late">${t('r_notdone',N(notD))}</span>`:''}</small></div><b>${N(Math.round(ont/mine.length*100))}%</b></div>`:''}).join('');
+  const orows=orgs().map(o=>{const L=inP.filter(a=>a.org===o);if(!L.length)return'';const d=L.filter(a=>overall(a)==='done').length,lt=L.filter(a=>overall(a)!=='done'&&a.due<today()).length;return`<div class="hbar"><span>${esc(o)}</span><div><i style="width:${d/L.length*100}%"></i></div><b>${N(d)}/${N(L.length)}</b></div>${lt?`<p class="note late" style="margin:0 0 6px">${t('late')} ${N(lt)}</p>`:''}`}).join('');
+  teamHtml=`${orows?`<h2>${t('r_org')}</h2><div class="card">${orows}</div>`:''}<h2>${t('r_team')} <small>${t('r_team_s')}</small></h2>${rows?`<div class="list">${rows}</div>`:empty(t('r_team_none'))}`}
+ else if(inTeam()){const inP=assigns.filter(a=>a.due&&a.due>=s&&a.due<=e2),dd=inP.filter(a=>myStatus(a)==='done').length;teamHtml=`<h2>${t('my_assign')}</h2><div class="stats"><div class="stat"><b>${N(inP.length)}</b><span>${t('r_given')}</span></div><div class="stat"><b>${N(dd)}</b><span>${t('as_done')}</span></div></div>`}
+ return`<div class="seg">${[['tw',t('p_tw')],['lw',t('p_lw')],['tm',t('p_tm')],['lm',t('p_lm')]].map(([k,l])=>`<button class="${k===repP?'on':''}" data-act="rp" data-id="${k}">${l}</button>`).join('')}</div>
+ <p class="note">${pd(s).toLocaleDateString(loc(),{day:'numeric',month:'long'})} – ${pd(e2).toLocaleDateString(loc(),{day:'numeric',month:'long'})}</p>
+ <div class="stats"><div class="stat"><b>${N(pct)}%</b><span>${t('r_routine')}</span></div><div class="stat"><b>${N(dn)}/${N(sch)}</b><span>${t('r_routine_n')}</span></div><div class="stat"><b>${N(tDone)}</b><span>${t('r_tasks_done')}</span></div><div class="stat ${tLate?'warn':''}"><b>${N(tLate)}</b><span>${t('r_tasks_late')}</span></div></div>
+ ${daysHtml}${rBars?`<h2>${t('r_by_routine')}</h2><div class="card">${rBars}</div>`:''}<p class="note">${t('r_tasks_due',N(tNew))}</p>${teamHtml}`}
+
+function sw(k){return`<button class="sw ${set[k]?'on':''}" data-act="sw" data-id="${k}" role="switch" aria-checked="${!!set[k]}" aria-label="${t('s_'+k)}"></button>`}
+function vMore(){$('#hero').innerHTML=slim(t('nav_more'),t('more_s'));
+ const acct=!fs?'':me?`<div class="card"><h3>${t('account')}</h3><dl class="kv"><dt>${t('f_name')}</dt><dd>${esc(me.name||'—')}</dd><dt>${t('f_email')}</dt><dd>${esc(me.email||'')}</dd>${team?`<dt>${t('nav_team')}</dt><dd>${esc(team.name)} (${esc(team.id)})</dd>`:''}</dl><div class="actions"><button class="btn gh" data-act="rename">${t('change_name')}</button>${team&&!isAdmin()?`<button class="btn gh" data-act="leave">${t('leave_team')}</button>`:''}<button class="btn gh del" data-act="logout">${t('logout')}</button></div></div>`:`<div class="card"><h3>${t('account')}</h3><p>${t('acct_none')}</p><div class="actions"><button class="btn ac" data-act="signup">${t('signup')}</button><button class="btn gh" data-act="signin">${t('signin')}</button></div></div>`;
+ return`${acct}
+ <div class="card"><h3>${t('settings')}</h3>
+  <div class="set"><span>${t('s_lang')}</span><select data-act="sset" data-id="lang"><option value="bn" ${set.lang==='bn'?'selected':''}>বাংলা</option><option value="en" ${set.lang==='en'?'selected':''}>English</option></select></div>
+  <div class="set"><span>${t('s_city')}</span><select data-act="sset" data-id="city">${Object.keys(CITIES).map(k=>`<option value="${k}" ${set.city===k?'selected':''}>${t('c_'+k)}</option>`).join('')}</select></div>
+  <div class="set"><span>${t('s_theme')}</span><select data-act="sset" data-id="theme">${['system','light','dark'].map(k=>`<option value="${k}" ${set.theme===k?'selected':''}>${t('th_'+k)}</option>`).join('')}</select></div></div>
+ <div class="card"><h3>${t('s_reminders')}</h3><p class="note" style="margin:0 0 6px">${t('s_rem_help')}</p>
+  <div class="set"><span>${t('s_summary')}</span>${sw('summary')}</div>
+  ${set.summary?`<div class="set"><span>${t('s_summaryTime')}</span><input type="time" data-act="sset" data-id="summaryTime" value="${esc(set.summaryTime)}"></div>`:''}
+  <div class="set"><span>${t('s_taskRemind')}</span>${sw('taskRemind')}</div>
+  ${set.taskRemind?`<div class="set"><span>${t('s_taskTime')}</span><input type="time" data-act="sset" data-id="taskTime" value="${esc(set.taskTime)}"></div>`:''}
+  <div class="set"><span>${t('s_teamNotif')}</span>${sw('teamNotif')}</div>
+  ${NA?'':`<p class="note">${t('s_rem_noapp')}</p>`}</div>
+ <div class="card"><h3>${t('report')}</h3><p>${t('report_s')}</p><a class="btn gh" style="display:inline-grid;place-items:center;text-decoration:none" href="#report">${t('see_report')}</a></div>
+ <div class="card"><h3>${t('backup')}</h3><p>${me&&fs?t('backup_cloud'):t('backup_local')}</p><div class="actions">${NA&&NA.saveBackup?`<button class="btn" data-act="bkf">${t('backup_file')}</button><button class="btn gh" data-act="rsf">${t('restore_file')}</button>`:''}<button class="btn gh" data-act="bkc">${t('backup_copy')}</button></div>
+  <textarea class="search" id="rsin" style="min-height:90px;padding:10px;font-size:14px" placeholder="${t('restore_paste')}" aria-label="${t('restore_paste')}"></textarea><div class="actions" style="margin-top:8px"><button class="btn gh" data-act="rsp">${t('restore')}</button></div></div>
+ <div class="card"><h3>${t('wipe')}</h3><p>${t('wipe_text')}</p><button class="btn gh del" data-act="wipe">${clrArm?t('sure'):t('wipe')}</button></div>
+ <p class="note" style="text-align:center">${t('app')} 2.0</p>`}
+
+const V={today:vToday,routine:vRoutine,tasks:vTasks,team:vTeam,more:vMore,inbox:vInbox,report:vReport};
+const NAV=[['today','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['routine','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],['tasks','<path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/>'],['team','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>'],['more','<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>']];
+function render(){const ae=document.activeElement,qf=ae&&ae.id==='q',pos=qf?ae.selectionStart:0,keep=ae&&ae.id==='rsin'?ae.value:null;
+ $('#ttl').textContent=t('app');document.title=t('app');
+ $('#nav').innerHTML=NAV.map(([k,ic])=>`<a href="#${k}" class="${k===view?'on':''}"><svg viewBox="0 0 24 24">${ic}</svg>${t('nav_'+k)}</a>`).join('');
+ $('#view').innerHTML=V[view]();
+ const u=unreadCount(),b=$('#badge');b.hidden=!u;b.textContent=N(u>9?'9+':u);
+ $('#fab').hidden=!(view==='today'||view==='routine'||view==='tasks'||(view==='team'&&inTeam()&&isAdmin()&&teamTab!=='members'));
+ if(qf){const n=$('#q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+ if(keep!=null){const r=$('#rsin');if(r)r.value=keep}
+ syncUI()}
+function route(){const h=location.hash.slice(1);view=V[h]?h:'today';clrArm=false;
+ if(view==='inbox'){inboxPrev=seenAt;const ev=events();if(ev.length){seenAt=Math.max(seenAt,ev[0].at);ls.set('sk-seen',seenAt)}}
+ render();window.scrollTo(0,0)}
+function commit(){saveSt();render()}
+
+/* ---------- sheet ---------- */
+let cfg=null,detail=null,unsubCm=null,comments=[];
+function field(f,v){const id='f_'+f.k,val=v[f.k]??f.def??'',cls='fd'+(f.half?' half':'');
