@@ -1,0 +1,116 @@
+ let y=d.getFullYear(),m=d.getMonth()+1;const dd=d.getDate();if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+ const jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+dd+B-1524.5-lng/(15*24);
+ const sun=j=>{const D=j-2451545,g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360),L=fix(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g)),360),e=23.439-0.00000036*D;
+  const RA=fix(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15,24);return{decl:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))),eqt:q/15-RA}};
+ const mid=tt=>fix(12-sun(jd+tt).eqt,24);
+ const angT=(ang,tt,ccw)=>{const dc=sun(jd+tt).decl,n=mid(tt),v=(-Math.sin(rad(ang))-Math.sin(rad(dc))*Math.sin(rad(lat)))/(Math.cos(rad(dc))*Math.cos(rad(lat)));const T=deg(Math.acos(Math.max(-1,Math.min(1,v))))/15;return n+(ccw?-T:T)};
+ const asrT=tt=>{const dc=sun(jd+tt).decl,ang=-deg(Math.atan(1/(2+Math.tan(rad(Math.abs(lat-dc))))));return angT(ang,tt)};
+ const adj=h=>h+tz-lng/15,hm=h=>{h=fix(h,24);let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0}return pad(H)+':'+pad(M)};
+ const r={fajr:hm(adj(angT(18,5/24,true))),dhuhr:hm(adj(mid(12/24))+2/60),asr:hm(adj(asrT(13/24))+1/60),maghrib:hm(adj(angT(0.833,18/24))+1/60),isha:hm(adj(angT(18,18/24)))};
+ return ptCache[ck]=r}
+const rStart=(r,day)=>r.start&&r.start!=='clock'?prayerTimes(day||today())[r.start]:(r.time||'');
+const rEnd=(r,day)=>!r.end||r.end==='none'?'':r.end==='clock'?(r.endTime||''):prayerTimes(day||today())[r.end];
+function rLabel(r,day){const s=rStart(r,day),e=rEnd(r,day);
+ const a=r.start&&r.start!=='clock'?t('after_p',t('pa_'+r.start),fmtT(s)):s?fmtT(s):'';
+ if(!e)return a;const b=r.end==='clock'?fmtT(e):t('till_p',t('p_'+r.end),fmtT(e));return a?t('range',a,b):b}
+function applyTheme(){const r=document.documentElement;if(set.theme==='system')delete r.dataset.theme;else r.dataset.theme=set.theme;r.lang=set.lang}
+applyTheme();
+
+/* ---------- personal state (private) ---------- */
+const KEY='sohokormi-v2';
+function seed(){const T=today();return{v:2,sample:true,t:0,
+ routines:[{id:'r1',title:'সকালে ৩০ মিনিট হাঁটা',time:'06:30',days:[0,1,2,3,4,5,6],remind:'0'},{id:'r2',title:'দিনের কাজের তালিকা দেখা',time:'09:00',days:[0,1,2,3,4,6],remind:'off'},{id:'r3',title:'ইমেইল ও মেসেজের উত্তর',time:'11:00',days:[0,1,2,3,4],remind:'off'},{id:'r4',title:'টিম মিটিং',time:'15:00',days:[0,2],remind:'10'},{id:'r5',title:'দিনের হিসাব লেখা',time:'21:00',days:[0,1,2,3,4,5,6],remind:'off'}],
+ log:{[addDays(T,-3)]:['r1','r2','r3','r4','r5'],[addDays(T,-2)]:['r1','r2'],[addDays(T,-1)]:['r1','r2','r3','r5'],[T]:['r1']},
+ tasks:[{id:'t1',title:'নতুন সাপ্লায়ারের কোটেশন তুলনা',due:T,prio:'h',status:'doing',note:'',remind:'on'},{id:'t2',title:'অফিসের ইন্টারনেট বিল দেওয়া',due:addDays(T,-1),prio:'m',status:'todo',note:'',remind:'on'},{id:'t3',title:'ক্লায়েন্ট প্রেজেন্টেশন রিভিউ',due:addDays(T,2),prio:'m',status:'todo',note:'',remind:'on'},{id:'t4',title:'মাসিক রিপোর্ট জমা',due:addDays(T,-2),prio:'h',status:'done',doneAt:addDays(T,-2),note:'',remind:'on'}]}}
+const blank=()=>({v:2,sample:false,t:Date.now(),routines:[],log:{},tasks:[]});
+const valid=s=>!!(s&&Array.isArray(s.routines)&&Array.isArray(s.tasks)&&s.log&&typeof s.log==='object');
+let st=ls.get(KEY,null);if(!valid(st)){st=blank();st.t=0}
+
+/* ---------- cloud (Firebase) ---------- */
+let fs=null,auth=null,me=null,prof=null,team=null,members=[],assigns=[],notices=[],myRole=null;
+let unsubTeam=[],unsubUser=[],unsubAssigns=null,stRef=null,stWriting=false,stAgain=false,stTimer=0,online=navigator.onLine;
+const FV=()=>window.firebase&&firebase.firestore.FieldValue;
+function syncUI(){const el=$('#sync');let m,txt;
+ if(!fs||!me){m='';txt=t('sync_local')}else if(!online){m='';txt=t('sync_off')}else if(stTimer||stWriting){m='';txt=t('sync_saving')}else{m='ok';txt=t('sync_ok')}
+ el.className='sync '+m;el.querySelector('span').textContent=txt}
+window.addEventListener('online',()=>{online=true;syncUI()});window.addEventListener('offline',()=>{online=false;syncUI()});
+
+function saveSt(){st.t=Date.now();ls.set(KEY,st);if(stRef){clearTimeout(stTimer);stTimer=setTimeout(flushSt,800)}syncUI();scheduleSoon()}
+async function flushSt(){stTimer=0;if(!stRef)return;if(stWriting){stAgain=true;return}stWriting=true;syncUI();
+ try{await stRef.set({json:JSON.stringify(st),t:st.t})}catch(e){console.warn('state write',e)}
+ stWriting=false;syncUI();if(stAgain){stAgain=false;flushSt()}}
+
+function initCloud(){
+ if(!window.firebase||!window.FB_CONFIG||!window.FB_CONFIG.apiKey){syncUI();return}
+ try{firebase.initializeApp(window.FB_CONFIG);auth=firebase.auth();fs=firebase.firestore();
+  fs.enablePersistence({synchronizeTabs:false}).catch(()=>{});
+  auth.onAuthStateChanged(onUser)}catch(e){console.error(e);fs=null;auth=null}
+ syncUI()}
+function clearListeners(arr){arr.forEach(u=>{try{u()}catch(e){}});arr.length=0}
+function onUser(u){clearListeners(unsubUser);clearListeners(unsubTeam);if(unsubAssigns){unsubAssigns();unsubAssigns=null}
+ stRef=null;prof=null;team=null;members=[];assigns=[];notices=[];myRole=null;
+ if(!u){me=null;render();syncUI();return}
+ me={uid:u.uid,email:u.email,name:u.displayName||''};
+ const uref=fs.collection('users').doc(u.uid);
+ unsubUser.push(uref.onSnapshot(s=>{const old=prof&&prof.teamId;prof=s.exists?s.data():{};if(prof.name)me.name=prof.name;if((prof.teamId||null)!==(old||null)||!unsubTeam.length)listenTeam(prof.teamId||null);render()},e=>console.warn(e)));
+ stRef=uref.collection('data').doc('state');
+ stRef.get().then(s=>{const d=s.exists?s.data():null;
+  if(d&&d.t>st.t){try{const n=JSON.parse(d.json);if(valid(n)){st=n;ls.set(KEY,st);render();scheduleSoon()}}catch(e){}}
+  else if(!st.sample&&(!d||st.t>d.t))flushSt();
+  unsubUser.push(stRef.onSnapshot(x=>{if(!x.exists||x.metadata.hasPendingWrites)return;const v=x.data();if(v.t>st.t&&!stWriting&&!stTimer){try{const n=JSON.parse(v.json);if(valid(n)){st=n;ls.set(KEY,st);render();scheduleSoon()}}catch(e){}}},()=>{}))
+ }).catch(()=>{});
+ render();syncUI()}
+function listenTeam(tid){clearListeners(unsubTeam);if(unsubAssigns){unsubAssigns();unsubAssigns=null}team=null;members=[];assigns=[];notices=[];myRole=null;
+ if(!tid)return;
+ const tref=fs.collection('teams').doc(tid);
+ unsubTeam.push(tref.onSnapshot(s=>{team=s.exists?Object.assign({id:tid},s.data()):null;render()},()=>{}));
+ unsubTeam.push(tref.collection('members').onSnapshot(s=>{members=s.docs.map(d=>Object.assign({uid:d.id},d.data()));const mine=members.find(m=>m.uid===me.uid);const role=mine?mine.role:null;
+   if(role!==myRole){myRole=role;listenAssigns(tref)}render()},()=>{}));
+ unsubTeam.push(tref.collection('notices').orderBy('at','desc').limit(40).onSnapshot(s=>{notices=s.docs.map(d=>Object.assign({id:d.id},d.data()));afterData()},()=>{}))}
+function listenAssigns(tref){if(unsubAssigns){unsubAssigns();unsubAssigns=null}assigns=[];if(!myRole)return;
+ const q=myRole==='admin'?tref.collection('assigns'):tref.collection('assigns').where('assignees','array-contains',me.uid);
+ unsubAssigns=q.onSnapshot(s=>{assigns=s.docs.map(d=>Object.assign({id:d.id},d.data()));afterData()},e=>console.warn(e))}
+function afterData(){render();notifyNew();scheduleSoon();if(detail)renderSheet()}
+const tcol=c=>fs.collection('teams').doc(team.id).collection(c);
+const isAdmin=()=>myRole==='admin';
+const DEFAULT_ORGS=['আল হিকমাহ ফাউন্ডেশন','হিকমাহ হজ্ব উমরাহ কাফেলা','শরয়ী ফ্যামিলি'];
+const orgs=()=>(team&&Array.isArray(team.orgs))?team.orgs:DEFAULT_ORGS;
+const inTeam=()=>!!(fs&&me&&team&&myRole);
+
+/* ---------- team helpers ---------- */
+function overall(a){if(!a.published)return'plan';const ids=a.assignees||[];if(!ids.length)return'given';const ss=ids.map(u=>(a.statuses||{})[u]||'given');
+ if(ss.every(s=>s==='done'))return'done';if(ss.every(s=>s==='done'||s==='missed'))return'missed';if(ss.some(s=>s==='doing'||s==='done'))return'doing';return'given'}
+const myStatus=a=>((a.statuses||{})[me.uid])||'given';
+const aStatus=a=>isAdmin()?overall(a):myStatus(a);
+const aLate=a=>{const s=aStatus(a);return !!a.due&&a.due<today()&&s!=='done'&&s!=='plan'};
+const people=a=>(a.published?(a.assignees||[]):(a.pending||[]));
+const nameOf=(a,u)=>((a.names||{})[u])||((members.find(m=>m.uid===u)||{}).name)||'—';
+function events(){if(!me)return[];const ev=[];
+ assigns.forEach(a=>{const e=a.lastEvent;if(e&&e.by!==me.uid&&e.at)ev.push({at:e.at,id:a.id,kind:'a',title:e.type==='comment'?t('ev_comment',e.name||''):e.type==='status'?t('ev_status',e.name||'',t('as_'+e.text)):e.type==='new'?t('ev_new',e.name||''):t('ev_edit',e.name||''),body:e.type==='comment'?(a.task+': '+(e.text||'')):a.task})});
+ notices.forEach(n=>{if(n.by!==me.uid)ev.push({at:n.at,id:n.id,kind:'n',title:t('ev_notice',n.name||''),body:n.text})});
+ return ev.sort((x,y)=>y.at-x.at).slice(0,60)}
+let seenAt=ls.get('sk-seen',0);
+const unreadCount=()=>events().filter(e=>e.at>seenAt).length;
+function notifyNew(){if(!me)return;const ev=events();const key='sk-ln-'+me.uid,nk='sk-nd-'+me.uid;let ln=ls.get(key,null);
+ if(ln==null){ls.set(key,ev.length?ev[0].at:Date.now());return}const done=ls.get(nk,[]);const fresh=ev.filter(e=>e.at>ln&&!done.includes(e.id+':'+e.at));if(!fresh.length)return;
+ if(set.teamNotif&&NA&&NA.notify)fresh.slice(0,4).reverse().forEach(e=>{try{NA.notify(e.title,e.body)}catch(x){}});
+ ls.set(nk,fresh.map(e=>e.id+':'+e.at).concat(done).slice(0,150))}
+
+/* ---------- reminders (Android alarms) ---------- */
+let schedT=0;function scheduleSoon(){clearTimeout(schedT);schedT=setTimeout(scheduleAll,1200)}
+function scheduleAll(){if(!NA||!NA.schedule)return;const out=[],now=Date.now(),T=today();
+ const at=(day,hm,minus)=>{const[h,m]=(hm||'09:00').split(':').map(Number);const d=pd(day);d.setHours(h,m-(minus||0),0,0);return d.getTime()};
+ for(let i=0;i<7;i++){const day=addDays(T,i),w=pd(day).getDay();
+  st.routines.forEach(r=>{const tm=rStart(r,day);if(!tm||!r.remind||r.remind==='off'||!(r.days||[]).includes(w))return;const ms=at(day,tm,+r.remind);if(ms>now)out.push({at:ms,title:r.title,body:(+r.remind?t('rem_before',N(r.remind),rLabel(r,day)):t('rem_now',rLabel(r,day)))})});
+  if(set.summary){const ms=at(day,set.summaryTime,0);if(ms>now){const rc=st.routines.filter(r=>(r.days||[]).includes(w)).length,tc=st.tasks.filter(x=>x.status!=='done'&&x.due&&x.due<=day).length;out.push({at:ms,title:t('rem_sum_title'),body:t('rem_sum_body',N(rc),N(tc))})}}
+  if(set.taskRemind){st.tasks.forEach(x=>{if(x.status!=='done'&&x.due===day&&x.remind!=='off'){const ms=at(day,set.taskTime,0);if(ms>now)out.push({at:ms,title:t('rem_task'),body:x.title})}});
+   if(inTeam())assigns.forEach(a=>{if(a.due===day&&people(a).includes(me.uid)&&a.published&&myStatus(a)!=='done'){const ms=at(day,set.taskTime,0);if(ms>now)out.push({at:ms,title:t('rem_assign'),body:a.task})}})}}
+ out.sort((a,b)=>a.at-b.at);try{NA.schedule(JSON.stringify(out.slice(0,60)))}catch(e){}}
+
+/* ---------- small templates ---------- */
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const empty=x=>`<div class="empty">${x}</div>`;
+const doneOn=(rid,day)=>(st.log[day]||[]).includes(rid);
+const todaysRoutines=()=>{const w=new Date().getDay();return st.routines.filter(r=>(r.days||[]).includes(w)).sort((a,b)=>(rStart(a)||'99').localeCompare(rStart(b)||'99'))};
+function streak(r){let s=0;const T=today();for(let i=0;i<120;i++){const d=addDays(T,-i);if(!(r.days||[]).includes(pd(d).getDay()))continue;if(doneOn(r.id,d))s++;else if(i>0)break}return s}
+const remTxt=r=>!r.remind||r.remind==='off'?'':r.remind==='0'?t('rem_on_time'):t('rem_min_before',N(r.remind));
