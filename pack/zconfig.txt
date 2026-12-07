@@ -1,0 +1,3 @@
+@@@FILE app/src/main/assets/config.js
+/* Firebase settings (filled in later) */
+window.FB_CONFIG = null;
