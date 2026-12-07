@@ -1,3 +1,10 @@
 @@@FILE app/src/main/assets/config.js
-/* Firebase settings (filled in later) */
-window.FB_CONFIG = null;
+/* Firebase settings */
+window.FB_CONFIG = {
+  apiKey: "AIzaSyATp5Iqb3XiU8IvLvsefqjyUvJkJhyDo0A",
+  authDomain: "sohokormiai.firebaseapp.com",
+  projectId: "sohokormiai",
+  storageBucket: "sohokormiai.firebasestorage.app",
+  messagingSenderId: "206537082813",
+  appId: "1:206537082813:web:4f2b463a3bfe3f8ebbb4d4"
+};
