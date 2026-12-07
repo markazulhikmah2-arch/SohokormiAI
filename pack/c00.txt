@@ -1,0 +1,164 @@
+@@@FILE build.gradle
+plugins { id 'com.android.application' version '8.5.2' apply false }
+@@@FILE gradle.properties
+org.gradle.jvmargs=-Xmx2048m
+android.useAndroidX=true
+@@@FILE app/build.gradle
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.sohokormi.ai'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.sohokormi.ai'
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName '2.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+@@@FILE app/src/main/AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|screenLayout"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".AlarmReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+@@@FILE app/src/main/java/com/sohokormi/ai/MainActivity.java
+package com.sohokormi.ai;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import androidx.webkit.WebViewAssetLoader;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public class MainActivity extends Activity {
+    private static final int REQ_SAVE = 11;
+    private static final int REQ_OPEN = 12;
+    private static final String START = "https://appassets.androidplatform.net/assets/index.html";
+    private WebView web;
+    private String pendingSave = "";
+
+    public class Bridge {
+        @JavascriptInterface
+        public boolean copy(String text) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) return false;
+            cm.setPrimaryClip(ClipData.newPlainText("Sohokormi AI", text));
+            return true;
+        }
+
+        @JavascriptInterface
+        public void notify(String title, String body) {
+            Notif.show(MainActivity.this, title, body, (int) (System.currentTimeMillis() % 100000L));
+        }
+
+        @JavascriptInterface
+        public void schedule(String json) {
+            Scheduler.save(MainActivity.this, json);
+            Scheduler.apply(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void saveBackup(final String name, String text) {
+            pendingSave = text;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, name);
+                    try {
+                        startActivityForResult(i, REQ_SAVE);
+                    } catch (Exception e) {
+                        sendEvent("save_fail");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openBackup() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    try {
+                        startActivityForResult(i, REQ_OPEN);
+                    } catch (Exception e) {
+                        sendEvent("save_fail");
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Notif.channel(this);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setTextZoom(100);
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
