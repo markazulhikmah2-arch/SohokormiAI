@@ -1,0 +1,60 @@
+ unsubCm=tcol('assigns').doc(id).collection('comments').orderBy('at').onSnapshot(s=>{comments=s.docs.map(d=>d.data());renderSheet()},()=>{});
+ $('#sh').hidden=false;renderSheet()}
+function renderSheet(){const a=assigns.find(x=>x.id===detail);const sf=$('#sf');if(!a){closeSheet();return}
+ const keep=$('#cmt')?$('#cmt').value:'',ppl=people(a),admin=isAdmin(),S=['given','doing','done','missed'];
+ sf.innerHTML=`<h3>${esc(a.task)}</h3><dl class="kv">${a.org?`<dt>${t('f_org')}</dt><dd>${esc(a.org)}</dd>`:''}${a.project?`<dt>${t('f_project')}</dt><dd>${esc(a.project)}</dd>`:''}<dt>${t('f_prio')}</dt><dd>${a.prio==='h'?`<span class="tag h"><i></i>${t('pr_h')}</span>`:t('pr_l')}</dd><dt>${t('f_deadline')}</dt><dd class="${aLate(a)?'late':''}">${fmtD(a.due)}${aLate(a)?' · '+t('late'):''}</dd>${a.given?`<dt>${t('f_given')}</dt><dd>${fmtD(a.given)}</dd>`:''}${!a.published?`<dt>${t('f_status')}</dt><dd>${t('as_plan')}</dd>`:''}</dl>
+ ${a.note?`<b>${t('f_instr')}</b><div class="instr">${esc(a.note)}</div>`:''}
+ <b>${t('who_status')}</b><div class="list" style="margin-top:6px">${ppl.map(u=>{const s=(a.statuses||{})[u]||'given',can=a.published&&(admin||u===me.uid);return`<div class="row"><div class="rb"><b>${esc(nameOf(a,u))}${u===me.uid?' ('+t('me')+')':''}</b>${(a.doneAt||{})[u]?`<small><span>${t('done_on',fmtD(a.doneAt[u]))}</span></small>`:''}</div>${can?`<select class="pill p-${s}" data-act="ss" data-id="${esc(u)}" aria-label="${t('f_status')}">${S.map(k=>`<option value="${k}" ${k===s?'selected':''}>${t('as_'+k)}</option>`).join('')}</select>`:`<span class="pill p-${a.published?s:'plan'}">${t('as_'+(a.published?s:'plan'))}</span>`}</div>`}).join('')}</div>
+ <h3 style="margin:18px 0 4px;font-size:17px">${t('comments')} ${comments.length?N(comments.length):''}</h3>${comments.length?comments.map(c=>`<div class="cmt"><b>${esc(c.name)}</b><small>${fmtAgo(c.at)}</small><p>${esc(c.text)}</p></div>`).join(''):`<p class="note">${t('no_comments')}</p>`}
+ ${a.published?`<div class="cin"><textarea id="cmt" placeholder="${t('write_comment')}" aria-label="${t('write_comment')}"></textarea><button type="submit" class="btn ac">${t('send')}</button></div>`:''}
+ <div class="sact">${admin?`<button type="button" class="btn gh" data-act="ea" data-id="${esc(a.id)}">${t('edit')}</button>`:''}<button type="button" class="btn gh" data-act="close">${t('close')}</button></div>`;
+ const c=$('#cmt');if(c&&keep)c.value=keep}
+async function sendComment(){const el=$('#cmt');if(!el)return;const text=el.value.trim();if(!text||!detail)return;const a=assigns.find(x=>x.id===detail);el.value='';const now=Date.now();
+ try{await tcol('assigns').doc(detail).collection('comments').add({uid:me.uid,name:myName(),text,at:now});await tcol('assigns').doc(detail).update({updatedAt:now,lastEvent:{by:me.uid,name:myName(),type:'comment',text:text.slice(0,140),at:now}})}catch(e){el.value=text;toast(errMsg(e))}}
+async function setStatus(u,s){const a=assigns.find(x=>x.id===detail);if(!a)return;const now=Date.now(),upd={updatedAt:now,lastEvent:{by:me.uid,name:myName(),type:'status',text:s,at:now}};upd['statuses.'+u]=s;upd['doneAt.'+u]=s==='done'?today():'';
+ try{await tcol('assigns').doc(a.id).update(upd)}catch(e){toast(errMsg(e))}}
+
+/* ---------- backup ---------- */
+function backupText(){return JSON.stringify({app:'sohokormi',v:2,at:Date.now(),state:st,settings:set})}
+function restoreText(txt){try{let o=JSON.parse(txt);const s=o&&o.state?o.state:o;if(!valid(s))throw 0;undoSnap=JSON.stringify(st);st=s;st.sample=false;if(o.settings){set=Object.assign({},DEF_SET,o.settings);ls.set('sk-set',set);applyTheme()}commit();toast(t('restored'),t('undo'),()=>{st=JSON.parse(undoSnap);commit()})}catch(e){toast(t('bad_backup'))}}
+window.onBackupLoaded=txt=>restoreText(txt);
+window.onNative=ev=>{if(ev==='saved')toast(t('backup_saved'));else if(ev==='save_fail')toast(t('e_generic'))};
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const a=b.dataset.act,id=b.dataset.id,T=today();
+ try{switch(a){
+ case'rt':{const l=st.log[T]=st.log[T]||[];const i=l.indexOf(id);i<0?l.push(id):l.splice(i,1);commit();break}
+ case'tt':{const x=st.tasks.find(y=>y.id===id);if(x.status==='done'){x.status='todo';delete x.doneAt}else{x.status='done';x.doneAt=T}commit();break}
+ case'ts':{const x=st.tasks.find(y=>y.id===id);x.status={todo:'doing',doing:'done',done:'todo'}[x.status];if(x.status==='done')x.doneAt=T;else delete x.doneAt;commit();break}
+ case'er':editRoutine(id);break;case'et':editTask(id);break;case'ea':editAssign(id);break;case'oa':if(inTeam())openAssign(id);break;
+ case'tpl':{const x=TEMPLATES()[+id];st.routines.push(Object.assign({id:uid()},x));commit();toast(t('added'));break}
+ case'tplx':st.tplHide=true;commit();break;
+ case'tf':taskF=id;render();break;case'tg':teamG=id;render();break;case'tfl':teamF=id;render();break;case'ttab':teamTab=id;render();break;case'rp':repP=id;render();break;
+ case'add':if(view==='routine')editRoutine();else if(view==='team')teamTab==='notice'?postNotice():editAssign();else editTask();break;
+ case'close':closeSheet();break;case'del':if(cfg&&cfg.del)await cfg.del();break;
+ case'clrs':undoSnap=JSON.stringify(st);st=blank();commit();toast(t('sample_cleared'),t('undo'),()=>{st=JSON.parse(undoSnap);commit()});break;
+ case'wipe':if(!clrArm){clrArm=true;render();break}undoSnap=JSON.stringify(st);st=blank();clrArm=false;commit();toast(t('wiped'),t('undo'),()=>{st=JSON.parse(undoSnap);commit()});break;
+ case'signup':signUp();break;case'signin':signIn();break;case'logout':await auth.signOut();toast(t('logged_out'));break;
+ case'mkteam':mkTeam();break;case'jnteam':jnTeam();break;case'leave':await leaveTeam();break;case'rename':rename();break;
+ case'notice':postNotice();break;case'dn':if(confirmDel())await tcol('notices').doc(id).delete();break;
+ case'rmm':if(confirmDel()){await tcol('members').doc(id).delete();toast(t('removed'))}break;
+ case'addorg':openSheet({title:t('add_org'),fields:[{k:'name',label:t('f_org'),req:1}],save:async v=>{await fs.collection('teams').doc(team.id).update({orgs:[...orgs(),v.name]})}});break;
+ case'rmorg':if(confirmDel()){const l=[...orgs()];l.splice(+id,1);await fs.collection('teams').doc(team.id).update({orgs:l})}break;
+ case'cpcode':copyText(team.id);break;
+ case'sw':set[id]=!set[id];ls.set('sk-set',set);render();scheduleSoon();break;
+ case'bkf':NA.saveBackup('sohokormi-backup-'+T+'.json',backupText());break;case'rsf':NA.openBackup();break;
+ case'bkc':copyText(backupText());break;case'rsp':restoreText(($('#rsin')||{}).value||'');break;
+ }}catch(x){console.error(x);toast(errMsg(x))}});
+function copyText(s){if(NA&&NA.copy){NA.copy(s);toast(t('copied'));return}(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast(t('copied'))).catch(()=>toast(t('copy_fail')))}
+document.addEventListener('change',e=>{const s=e.target;const a=s.dataset&&s.dataset.act;if(!a)return;
+ if(a==='sset'){set[s.dataset.id]=s.value;for(const k in ptCache)delete ptCache[k];ls.set('sk-set',set);applyTheme();render();scheduleSoon()}
+ else if(a==='ss')setStatus(s.dataset.id,s.value)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sh').hidden)closeSheet()});
+window.addEventListener('hashchange',route);
+window.onBack=()=>{if(!$('#sh').hidden){closeSheet();return true}if(view!=='today'){location.hash='#today';return true}return false};
+let lastDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(today()!==lastDay){lastDay=today();render()}scheduleSoon()}});
+setInterval(()=>{if(today()!==lastDay){lastDay=today();render();scheduleSoon()}},60000);
+route();initCloud();scheduleSoon();
+window.__sk={get st(){return st},get set(){return set}};
+})();
