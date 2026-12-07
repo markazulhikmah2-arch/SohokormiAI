@@ -1,0 +1,98 @@
+p_fajr:'Fajr',p_dhuhr:'Dhuhr',p_asr:'Asr',p_maghrib:'Maghrib',p_isha:'Isha',after_p:'{0} ({1})',pa_fajr:'After Fajr',pa_dhuhr:'After Dhuhr',pa_asr:'After Asr',pa_maghrib:'After Maghrib',pa_isha:'After Isha',till_p:'until {0} ({1})',range:'{0} to {1}',till_word:'Until {0}',at_clock:'At a set time',no_end:'No end time',
+f_start:'Starts',f_end:'Ends',f_clock:'Clock time (if set)',routine_form_help:'Routines tied to a prayer follow that prayer\'s time each day.',
+tpl_title:'Quick start',tpl_text:'Add a routine in one tap; you can change it later.',tpl_dars:'Teaching at madrasa',tpl_quran:'Quran recitation',tpl_plan:'Plan tomorrow',tpl_hide:'Not needed',add:'Add',added:'Added',
+s_city:'Prayer time area',c_dhaka:'Dhaka',c_chattogram:'Chattogram',c_sylhet:'Sylhet',c_rajshahi:'Rajshahi',c_khulna:'Khulna',c_barishal:'Barishal',c_rangpur:'Rangpur',c_mymensingh:'Mymensingh',c_cumilla:'Cumilla',c_gazipur:'Gazipur',c_narayanganj:'Narayanganj',c_cox:'Cox\'s Bazar',
+f_org:'Organisation',no_org:'No organisation',g_org:'By organisation',orgs:'Organisations',orgs_text:'Pick an organisation when you assign work.',add_org:'Add organisation',r_org:'By organisation',
+app:'Sohokormi AI',nav_today:'Today',nav_routine:'Routine',nav_tasks:'Tasks',nav_team:'Team',nav_more:'More',
+days:'Sun,Mon,Tue,Wed,Thu,Fri,Sat',today:'Today',tomorrow:'Tomorrow',yesterday:'Yesterday',
+just_now:'just now',min_ago:'{0} min ago',hr_ago:'{0} h ago',
+ts_todo:'To do',ts_doing:'Doing',ts_done:'Done',
+as_plan:'Planned',as_given:'Assigned',as_doing:'In progress',as_done:'Done',as_missed:'Not done',
+pr_h:'Urgent',pr_m:'Medium',pr_l:'Normal',
+sync_local:'Saved on phone',sync_off:'Offline',sync_ok:'Synced',sync_saving:'Saving…',
+mark_done:'Mark done',edit:'Edit',delete:'Delete',cancel:'Cancel',save:'Save',close:'Close',send:'Send',copy:'Copy',undo:'Undo',
+late:'Late',streak:'{0}-day streak',deadline_s:'due {0}',done_today:'done today',
+sample_note:'This is sample data so you can see how the app looks.',sample_clear:'Clear and start fresh',sample_cleared:'Sample cleared. Add your own work now.',
+hero_done:'Everything for today is done!',hero_start:'Let\'s get today organised',hero_go:'Going well, keep it up',hero_line:'Routine {0}/{1} · {2} tasks left',
+st_routine:'Today\'s routine',st_pending:'Tasks left',st_team_late:'Team late',st_unread:'New updates',
+latest_notice:'Latest instruction',today_routine:'Today\'s routine',today_routine_s:'your regular core work',no_routine_today:'No routine today. Tap + to add one.',
+today_focus:'Do today',today_focus_s:'due today or overdue',no_focus:'Nothing urgent for today.',done_list:'Done today',
+team_watch:'Follow up with team',team_watch_s:'late or due within 2 days',my_assign:'My assignments',team_all_ok:'Everything is on track.',
+week7:'Routine, last 7 days',see_report:'See report',
+routine_s:'Core work to do every day or on set days',other_days:'Other days',every_day:'Every day',
+routine_help:'Tap + to add a routine. Each routine can have its own reminder. Ticks reset at midnight; history is kept.',
+tasks_title:'Extra tasks',tasks_s:'Your own tasks: to do, doing, done',f_open:'All open',f_all:'All',search:'Search tasks…',list_empty:'Nothing in this list.',no_tasks:'No tasks yet. Tap + to add your first.',
+tasks_help:'Tap the status button to cycle To do → Doing → Done.',
+cloud_missing:'Team sync is not set up yet.',team_intro:'Assign work, send instructions, see who did what',
+join_title:'Connect with your team',join_text:'You need an account to create or join a team. Your routine and personal tasks stay private.',
+signup:'Create account',signin:'Log in',signup_text:'Use your email and a password of at least 6 characters. Remember it.',loading:'Loading…',
+create_team:'Create a team',create_team_text:'You will be the team admin and get a team code to give your members.',
+join_team:'Join a team',join_team_text:'Enter the 6-character team code from your team admin.',
+team_wait:'You are not in this team or were removed.',leave_team:'Leave team',left_team:'You left the team',
+team_admin_s:'You are the admin · {0} members',team_member_s:'Your assignments and team instructions',
+tab_assign:'Assignments',tab_notice:'Instructions',tab_members:'Members',tab_my:'My assignments',
+new_notice:'New instruction',no_notice:'No instructions yet.',notice_text:'Everyone in the team will see this.',f_notice:'Instruction',
+team_code:'Team code',team_code_text:'Members tap "Join a team" in the app and enter this code.',admin:'admin',m_stats:'{0} assigned · {1} done',remove:'Remove',removed:'Member removed',
+f_running:'Active',no_project:'No project',g_stats:'{0} total · {1} done · {2} left',g_person:'By person',g_project:'By project',g_date:'By date',
+no_assign_admin:'Nothing assigned yet. Tap + to assign.',no_assign_member:'Nothing has been assigned to you yet.',
+assign_help_admin:'Tap an assignment to see details, each person\'s status and comments.',assign_help_member:'Tap an assignment to change status or reply.',
+inbox:'Notifications',inbox_s:'Team updates, replies and instructions',inbox_empty:'No updates yet.',inbox_noteam:'Updates will show here once you join a team.',
+ev_comment:'{0} commented',ev_status:'{0}: {1}',ev_new:'{0} assigned new work',ev_edit:'{0} changed an assignment',ev_notice:'Instruction from {0}',
+report:'Report',report_s:'Weekly and monthly summary',p_tw:'This week',p_lw:'Last week',p_tm:'This month',p_lm:'Last month',
+r_routine:'Routine kept',r_routine_n:'Routines done',r_tasks_done:'Tasks done',r_tasks_late:'Overdue tasks',r_by_routine:'By routine',r_tasks_due:'Tasks due in this period: {0}',
+r_team:'Team',r_team_s:'assignments due in this period',r_team_none:'No assignments due in this period.',r_total:'{0} total',r_ontime:'{0} on time',r_latedone:'{0} late',r_notdone:'{0} not done',r_given:'Assigned',
+more_s:'Account, settings, reminders, backup',account:'Account',acct_none:'The app works without login. Create an account to work with a team or use your data on another phone.',
+f_name:'Name',f_email:'Email',f_pass:'Password',change_name:'Change name',logout:'Log out',logged_out:'Logged out',
+settings:'Settings',s_lang:'Language',s_theme:'Theme',th_system:'Like phone',th_light:'Light',th_dark:'Dark',
+s_reminders:'Reminders',s_rem_help:'Set each routine\'s reminder in its edit screen.',
+s_summary:'Morning summary',s_summaryTime:'Summary time',s_taskRemind:'Remind on due dates',s_taskTime:'Due-date reminder time',s_teamNotif:'Team update notifications',
+s_rem_noapp:'Phone notifications work only in the Android app.',
+backup:'Backup',backup_cloud:'You are logged in, so your data is also saved online. A file backup now and then is still wise.',backup_local:'Data is only on this phone. Back up before changing phones or deleting the app.',
+backup_file:'Save file to phone',restore_file:'Restore from file',backup_copy:'Copy as text',restore_paste:'Or paste backup text here',restore:'Restore',
+restored:'Data restored',bad_backup:'That is not a valid backup',backup_saved:'Backup file saved',copied:'Copied',copy_fail:'Could not copy',
+wipe:'Delete everything',wipe_text:'All your routines and tasks will be deleted. Team assignments are not affected.',sure:'Sure? Tap again',wiped:'Everything deleted',deleted:'Deleted',tap_again_del:'Tap again to delete',
+new_routine:'New routine',edit_routine:'Edit routine',new_task:'New task',edit_task:'Edit task',new_assign:'New assignment',edit_assign:'Edit assignment',
+f_work:'What',f_time:'Time',f_remind:'Reminder',f_days:'Which days',f_due:'When',f_prio:'Priority',f_status:'Status',f_note:'Note',
+f_who:'Who',who_help:'You can pick several people.',f_project:'Project',f_deadline:'Deadline',f_send:'When to assign',send_now:'Assign now',send_later:'Planned (assign later)',f_instr:'Instructions',f_given:'Assigned on',
+f_team_name:'Team name',f_code:'Team code',
+ph_routine:'e.g. Morning meeting',ph_task:'e.g. Deposit cheque',ph_assign:'e.g. Logo design',ph_instr:'How to do it, what to keep in mind…',ph_team:'e.g. My office',
+rem_off:'Off',rem_on_time:'On time',rem_min_before:'{0} min before',rem_due_day:'Remind on due date',need_time:'Set a time for the reminder.',
+rem_before:'In {0} min, {1}',rem_now:'It\'s time · {0}',rem_sum_title:'Today\'s plan',rem_sum_body:'{0} routines and {1} tasks today. Open Sohokormi AI.',rem_task:'Due today',rem_assign:'Assignment due today',
+sent:'Sent',saved_plan:'Saved as planned; the team can\'t see it yet',add_members_first:'Add members with the team code first',
+who_status:'Who is where',me:'me',done_on:'done {0}',comments:'Comments',no_comments:'No comments yet.',write_comment:'Write a reply or comment…',
+required:'Please fill in "{0}"',
+e_email_used:'An account already exists for this email. Log in instead.',e_email:'That email is not valid.',e_weak:'Password must be at least 6 characters.',e_login:'Wrong email or password.',e_net:'No internet connection.',e_many:'Too many attempts. Try again later.',e_perm:'You don\'t have permission for this.',e_code:'No team found with this code.',e_generic:'Something went wrong'
+}};
+@@@FILE app/src/main/assets/app.js
+/* সহকর্মী এআই — app logic */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const pad=n=>String(n).padStart(2,'0');
+const dk=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return dk(d)};
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const today=()=>dk();
+const NA=window.Android||null;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- settings & language ---------- */
+const DEF_SET={city:'dhaka',lang:'bn',theme:'system',summary:true,summaryTime:'08:00',taskRemind:true,taskTime:'09:00',teamNotif:true};
+let set=Object.assign({},DEF_SET,ls.get('sk-set',{}));
+const t=(k,...a)=>{const D=window.I18N||{};let s=(D[set.lang]&&D[set.lang][k])??(D.bn&&D.bn[k])??k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+const N=n=>set.lang==='bn'?bd(n):String(n);
+const DAYS=()=>t('days').split(',');
+const loc=()=>set.lang==='bn'?'bn-BD':'en-GB';
+const fmtD=s=>{if(!s)return'';const T=today();if(s===T)return t('today');if(s===addDays(T,1))return t('tomorrow');if(s===addDays(T,-1))return t('yesterday');return pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+const fmtT=x=>{if(!x)return'';const[h,m]=x.split(':').map(Number);if(set.lang!=='bn')return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM');const p=h<5?'রাত':h<12?'সকাল':h<16?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত';return p+' '+bd((h%12||12)+':'+pad(m))};
+const fmtAgo=ms=>{const s=(Date.now()-ms)/1000;if(s<60)return t('just_now');if(s<3600)return t('min_ago',N(Math.floor(s/60)));if(s<86400)return t('hr_ago',N(Math.floor(s/3600)));return new Date(ms).toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+/* ---------- prayer times (Karachi 18°/18°, Hanafi Asr) ---------- */
+const CITIES={dhaka:[23.8103,90.4125],chattogram:[22.3569,91.7832],sylhet:[24.8949,91.8687],rajshahi:[24.3745,88.6042],khulna:[22.8456,89.5403],barishal:[22.701,90.3535],rangpur:[25.7439,89.2752],mymensingh:[24.7471,90.4203],cumilla:[23.4607,91.1809],gazipur:[23.9999,90.4203],narayanganj:[23.6238,90.5],cox:[21.4272,92.0058]};
+const PRAYERS=['fajr','dhuhr','asr','maghrib','isha'];
+const ptCache={};
+function prayerTimes(day){const ck=day+'|'+set.city;if(ptCache[ck])return ptCache[ck];
+ const[lat,lng]=CITIES[set.city]||CITIES.dhaka,d=pd(day),tz=-d.getTimezoneOffset()/60;
+ const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
